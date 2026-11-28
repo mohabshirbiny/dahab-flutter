@@ -133,7 +133,9 @@ class _WalletScreenState extends State<WalletScreen> {
     try {
       final file = await context.read<WalletRepository>().statementPdf(from: _day(from), to: _day(today));
       if (!mounted) return;
-      showToast(context, downloadBytes(file.filename, file.bytes, 'application/pdf') ? 'Downloaded.' : 'Download not available here.');
+      final saved = await downloadBytes(file.filename, file.bytes, 'application/pdf');
+      if (!mounted) return;
+      showToast(context, saved ? 'Downloaded.' : 'Download not available here.');
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() => _statementError = context.kr(e.code == 'verification_required' ? WalletStatementKeys.notVerified : WalletStatementKeys.failed));
@@ -1257,7 +1259,9 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
     try {
       final file = await load();
       if (!mounted) return;
-      showToast(context, downloadBytes(file.filename, file.bytes, 'application/pdf') ? 'Downloaded.' : 'Download not available here.');
+      final saved = await downloadBytes(file.filename, file.bytes, 'application/pdf');
+      if (!mounted) return;
+      showToast(context, saved ? 'Downloaded.' : 'Download not available here.');
     } on ApiException catch (e) {
       if (!mounted) return;
       showToast(context, e.code == 'document_not_ready' ? 'This invoice is being prepared. Try again in a few minutes.' : 'The file could not be loaded.');

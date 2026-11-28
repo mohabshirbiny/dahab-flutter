@@ -5,7 +5,7 @@ import 'package:web/web.dart' as web;
 
 /// `dl(name, text)` — save a generated text file in the browser. Nothing is
 /// fetched; the file is built locally from mock data.
-bool downloadText(String filename, String text) {
+Future<bool> downloadText(String filename, String text) async {
   try {
     final blob = web.Blob([text.toJS].toJS, web.BlobPropertyBag(type: 'text/plain;charset=utf-8'));
     final url = web.URL.createObjectURL(blob);
@@ -21,7 +21,7 @@ bool downloadText(String filename, String text) {
 }
 
 /// Save a file the backend sent (backend spec 016: a tax invoice or credit note PDF).
-bool downloadBytes(String filename, List<int> bytes, String mime) {
+Future<bool> downloadBytes(String filename, List<int> bytes, String mime) async {
   try {
     final blob = web.Blob([Uint8List.fromList(bytes).toJS].toJS, web.BlobPropertyBag(type: mime));
     final url = web.URL.createObjectURL(blob);

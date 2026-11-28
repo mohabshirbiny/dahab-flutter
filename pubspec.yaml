@@ -1,7 +1,7 @@
 name: dahab_app
-description: "Dahab customer app — Flutter Web UI prototype (mock data, no backend)."
+description: "Dahab customer app — buy and sell gold (Flutter: web and Android)."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.11.5
@@ -17,8 +17,12 @@ dependencies:
   http: ^1.6.0
   http_parser: ^4.1.2
   intl: ^0.20.2
+  open_filex: ^5.0.0
+  path_provider: ^2.1.6
   provider: ^6.1.5+1
   shared_preferences: ^2.5.5
+  url_launcher: ^6.3.3
+  video_player: ^2.11.1
   web: ^1.1.1
 
 dev_dependencies:
