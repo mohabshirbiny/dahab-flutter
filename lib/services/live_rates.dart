@@ -8,7 +8,7 @@ import 'pricing.dart';
 
 /// Today's gold prices and the seller's quotes from the backend (spec 015,
 /// `GET /reference/gold-prices` and `/reference/quote`). Prices are read on
-/// start and every minute; a karat whose price moved flashes up or down
+/// start and every 5 seconds; a karat whose price moved flashes up or down
 /// briefly, as the prototype's rate bar does. Quotes are asked 400 ms after
 /// the last change and cached per piece. No pricing happens in the app.
 ///
@@ -16,7 +16,7 @@ import 'pricing.dart';
 /// or cannot be reached: the screens say prices are paused instead of showing
 /// a stale or invented figure.
 class LiveRates extends ChangeNotifier {
-  LiveRates({PricesApi? api, Duration poll = const Duration(minutes: 1)}) : _api = api {
+  LiveRates({PricesApi? api, Duration poll = const Duration(seconds: 5)}) : _api = api {
     if (_api != null) {
       unawaited(refresh());
       _timer = Timer.periodic(poll, (_) => refresh());
