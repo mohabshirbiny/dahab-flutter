@@ -13,6 +13,16 @@ const Map<String, String> arExtra = {
   'Country code': 'كود الدولة',
   'Search a country or code': 'دوّر على دولة أو كود',
   'No country matches.': 'مفيش دولة بالاسم ده.',
+  // The seller's line on the piece page (2026-11-25). AR-DRAFT: the owner approves the wording.
+  'Nobody is in line right now.': 'مفيش حد في الطابور دلوقتي.',
+  'A buy request at': 'طلب شراء بسعر',
+  'From buyer': 'من المشتري',
+  'Choose where to take the piece': 'اختار هتوصل القطعة فين',
+  'Your deadline is counted in working hours at the branch you pick.': 'مهلتك بتتحسب بساعات العمل في الفرع اللي هتختاره.',
+  'Before you send': 'قبل ما تبعت',
+  'The buy requests could not be loaded. Try again.': 'طلبات الشراء ماتحملتش. حاول تاني.',
+  "If you accept, the price is fixed and you have 12 working hours to reach the branch. If you decline, the buyer's deposit is released.":
+      'لو قبلت، السعر بيتثبت وقدامك 12 ساعة عمل توصل فيها الفرع. لو رفضت، عربون المشتري بيرجعله.',
   // States added in the Flutter build.
   // Signed-out Account (AR-DRAFT). makers (backend spec 019 6B). AR-DRAFT: the owner approves the wording.
   'Sign in to see your account': 'سجّل دخولك عشان تشوف حسابك',

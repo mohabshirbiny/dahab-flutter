@@ -179,6 +179,16 @@ class LangController extends ChangeNotifier {
     (RegExp(r'^VAT at ([\d.]+)%$'), r'ضريبة القيمة المضافة $1٪'),
     (RegExp(r'^Paid to your wallet, (\d[\d,]*(?:\.\d+)?) EGP$'), r'اتحول لمحفظتك $1 جنيه'),
     (RegExp(r'^Issued by (.+)\. Tax registration (.*)\.$'), r'صادرة من $1. رقم التسجيل الضريبي $2.'),
+    // The piece page's price box and deposit line (2026-11-25). AR-DRAFT: the owner approves the wording.
+    (RegExp(r'^Deposit needed to send a request: (\d[\d,]*(?:\.\d+)?) EGP$'), r'العربون المطلوب عشان تبعت طلب: $1 جنيه'),
+    (RegExp(r'^Gold, ([\d.]+) g at (\d[\d,]*(?:\.\d+)?)$'), r'الدهب، $1 جرام بسعر $2 للجرام'),
+    (RegExp(r'^Making charge, (\d[\d,]*(?:\.\d+)?) per gram$'), r'المصنعية، $1 للجرام'),
+    // The account card (2026-12-02). AR-DRAFT.
+    (RegExp(r'^Seller (\S+), member since (.+)$'), r'بائع $1، عضو من $2'),
+    (
+      RegExp(r'^Dahab cancelled sale (.+?): (.*?) ?The buyer had their deposit back\. This does not count against you\.$'),
+      r'دهب لغت البيعة $1: $2 المشتري رجعله عربونه. ده مش محسوب عليك.',
+    ),
     (RegExp(r'^(.+), ([\d.]+) g$'), r'$1، $2 جرام'),
   ];
 }

@@ -108,11 +108,7 @@ void main() {
       'ID not approved',
       'Waiting for verification',
       'We are checking your ID. You can sign in and look around now; buying and selling open as soon as it is approved — usually in under an hour.',
-      'Choose where to take the piece',
-      'Your deadline is counted in working hours at the branch you pick.',
-      'Nobody is in line right now.',
-      'A buy request at',
-      'From buyer',
+      // The piece page's branch choice and the seller's line got Arabic on 2026-11-25 (ar_extra.dart).
     };
     final bySentence = {for (final e in built['keys'] as List) (e as Map)['default_en'] as String: e['key'] as String};
     final allowed = {'order.rating.given_note', for (final s in englishOnly) bySentence[s]!};
