@@ -1,6 +1,15 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- The app talks to the Dahab API; release builds need this too. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- open_filex declares these, but the app only opens files it saved in its own folders
+         (device_files.dart), and picking goes through the system picker (file_picker), so no media
+         permission is needed. Google Play blocks releases that ask for photo/video access without
+         a core need. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" tools:node="remove"/>
     <application
         android:label="Dahab"
         android:name="${applicationName}"
