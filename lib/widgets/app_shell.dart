@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -192,14 +193,21 @@ class _Tab extends StatelessWidget {
 
 /// `.phone` — on wide screens the app sits in a centred 390px phone with
 /// rounded corners and a shadow; at 430px and below it fills the viewport.
+/// The framed phone is for a desktop browser only: on a wide phone or tablet
+/// (a foldable's inner screen) the app fills the screen with no frame and its
+/// content keeps to [DLayout.wideContentWidth] in the middle.
 class PhoneFrame extends StatelessWidget {
-  const PhoneFrame({super.key, required this.child, this.darkSystemBars = false});
+  const PhoneFrame({super.key, required this.child, this.darkSystemBars = false, this.framedOnWide = kIsWeb});
 
   final Widget child;
 
   /// The screen on show is dark (the splash): the phone's status and
   /// navigation bars take its colour, with light icons.
   final bool darkSystemBars;
+
+  /// Wide screens show the framed phone (the web) rather than the
+  /// full-screen layout with the content in the middle (Android, iOS).
+  final bool framedOnWide;
 
   @override
   Widget build(BuildContext context) {
@@ -211,6 +219,12 @@ class PhoneFrame extends StatelessWidget {
             return _SystemBars(
               dark: darkSystemBars,
               child: ColoredBox(color: DColors.paper, child: child),
+            );
+          }
+          if (!framedOnWide) {
+            return _SystemBars(
+              dark: darkSystemBars,
+              child: _CentredContent(dark: darkSystemBars, child: child),
             );
           }
           final height = (c.maxHeight - 40).clamp(0.0, DLayout.phoneHeight);
@@ -227,6 +241,47 @@ class PhoneFrame extends StatelessWidget {
               ),
               child: MediaQuery(
                 data: MediaQuery.of(context).copyWith(size: Size(width, height), padding: EdgeInsets.zero, viewPadding: EdgeInsets.zero),
+                child: child,
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// The app on a wide phone or tablet: the screen's background fills the
+/// display and the content keeps to [DLayout.wideContentWidth] in the middle,
+/// edged by a thin line, so the screens are not stretched across it.
+class _CentredContent extends StatelessWidget {
+  const _CentredContent({required this.dark, required this.child});
+
+  final bool dark;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: dark ? DColors.ink : DColors.paper,
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final width = c.maxWidth.clamp(0.0, DLayout.wideContentWidth);
+          return Center(
+            child: Container(
+              width: width,
+              height: c.maxHeight,
+              color: DColors.paper,
+              foregroundDecoration: dark
+                  ? null
+                  : const BoxDecoration(
+                      border: Border.symmetric(vertical: BorderSide(color: DColors.line)),
+                    ),
+              child: MediaQuery(
+                data: MediaQuery.of(context)
+                    .removePadding(removeLeft: true, removeRight: true)
+                    .removeViewPadding(removeLeft: true, removeRight: true)
+                    .copyWith(size: Size(width, c.maxHeight)),
                 child: child,
               ),
             ),

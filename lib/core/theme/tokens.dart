@@ -65,6 +65,10 @@ abstract final class DLayout {
   /// (`@media (max-width:430px)`).
   static const fullBleedBreakpoint = 430.0;
 
+  /// On a wide phone or tablet (a foldable's inner screen) the app fills the
+  /// screen with no frame, and its content keeps to this width in the middle.
+  static const wideContentWidth = 480.0;
+
   /// `.pad{padding:16px}`
   static const pad = 16.0;
 }
