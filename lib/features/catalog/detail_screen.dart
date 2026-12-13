@@ -450,13 +450,22 @@ class _DetailBody extends StatelessWidget {
                 ),
                 const Gap(14),
               ],
+              // The price, with the save heart beside it for a buyer.
+              Row(
+                children: [
+                  Expanded(
+                    child: p.priceAvailable
+                        ? T(money(p.price), style: DText.price.copyWith(fontSize: 24))
+                        : const T('Price not available right now', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                  ),
+                  if (!_owner && !_cancelled && !p.mine) _SaveButton(listingId: p.id, heart: true),
+                ],
+              ),
               if (p.priceAvailable) ...[
-                T(money(p.price), style: DText.price.copyWith(fontSize: 24)),
                 const Gap(4),
                 T(p.priceIndicative ? 'The price moves with the gold rate until you send a request.' : 'Set price', style: DText.tiny),
                 if (d.depositExact != null && !_owner && !p.mine) ...[const Gap(4), T('Deposit needed to send a request: ${moneyOf(d.depositExact)}', style: DText.tiny)],
-              ] else
-                const T('Price not available right now', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              ],
               if (own?.youWouldReceive != null && own!.commissionVatIncluded != null) ...[
                 // Why the seller receives less than the price: the backend's figures, nothing worked out here.
                 const Gap(8),
@@ -741,7 +750,11 @@ class _GalleryState extends State<_Gallery> {
             child: PageView(
               onPageChanged: (i) => setState(() => _index = i),
               children: [
-                for (final p in paths) ApiImage(path: p, auth: widget.auth, height: 170, iconSize: 38),
+                for (final (i, p) in paths.indexed)
+                  Tappable(
+                    onTap: () => _PhotoViewer.open(context, paths: paths, auth: widget.auth, start: i),
+                    child: ApiImage(path: p, auth: widget.auth, height: 170, iconSize: 38),
+                  ),
                 // The video is the last slide, played inside the page.
                 if (d.hasVideo) _VideoBox(path: d.videoPath!, auth: widget.auth),
               ],
@@ -768,6 +781,150 @@ class _GalleryState extends State<_Gallery> {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// A piece's photos full screen on black: swipe between them, pinch or double-tap to zoom, and close
+/// with the X, the back button or (when not zoomed) a swipe down.
+class _PhotoViewer extends StatefulWidget {
+  const _PhotoViewer({required this.paths, required this.auth, required this.start});
+
+  final List<String> paths;
+  final bool auth;
+  final int start;
+
+  static Future<void> open(BuildContext context, {required List<String> paths, required bool auth, required int start}) {
+    return Navigator.of(context).push(
+      PageRouteBuilder<void>(
+        opaque: false,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (_, _, _) => _PhotoViewer(paths: paths, auth: auth, start: start),
+        transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
+      ),
+    );
+  }
+
+  @override
+  State<_PhotoViewer> createState() => _PhotoViewerState();
+}
+
+class _PhotoViewerState extends State<_PhotoViewer> {
+  late final PageController _pages = PageController(initialPage: widget.start);
+  late int _index = widget.start;
+  final _zoom = TransformationController();
+  TapDownDetails? _doubleTap;
+  bool _zoomed = false;
+  double _drag = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _zoom.addListener(() {
+      final zoomed = _zoom.value.getMaxScaleOnAxis() > 1.01;
+      if (zoomed != _zoomed) setState(() => _zoomed = zoomed);
+    });
+  }
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    _zoom.dispose();
+    super.dispose();
+  }
+
+  void _toggleZoom() {
+    if (_zoomed) {
+      _zoom.value = Matrix4.identity();
+      return;
+    }
+    final at = _doubleTap?.localPosition ?? Offset.zero;
+    const scale = 2.5;
+    _zoom.value = Matrix4.identity()
+      ..translateByDouble(-at.dx * (scale - 1), -at.dy * (scale - 1), 0, 1)
+      ..scaleByDouble(scale, scale, 1, 1);
+  }
+
+  void _endDrag(DragEndDetails e) {
+    if (_drag.abs() > 120 || (e.primaryVelocity ?? 0).abs() > 900) {
+      Navigator.of(context).pop();
+    } else {
+      setState(() => _drag = 0);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final count = widget.paths.length;
+    return Scaffold(
+      backgroundColor: Colors.black.withValues(alpha: (1 - _drag.abs() / 400).clamp(0.3, 1)),
+      body: SafeArea(
+        child: Stack(
+          children: [
+            // Swipe down to close, only while the photo is not zoomed (then a drag pans it).
+            GestureDetector(
+              onVerticalDragUpdate: _zoomed ? null : (e) => setState(() => _drag += e.delta.dy),
+              onVerticalDragEnd: _zoomed ? null : _endDrag,
+              child: Transform.translate(
+                offset: Offset(0, _drag),
+                child: PageView.builder(
+                  controller: _pages,
+                  physics: _zoomed ? const NeverScrollableScrollPhysics() : null,
+                  itemCount: count,
+                  onPageChanged: (i) {
+                    _zoom.value = Matrix4.identity();
+                    setState(() => _index = i);
+                  },
+                  itemBuilder: (context, i) => GestureDetector(
+                    onDoubleTapDown: (d) => _doubleTap = d,
+                    onDoubleTap: _toggleZoom,
+                    child: InteractiveViewer(
+                      transformationController: i == _index ? _zoom : null,
+                      minScale: 1,
+                      maxScale: 5,
+                      panEnabled: _zoomed,
+                      child: SizedBox.expand(
+                        child: ApiImage(path: widget.paths[i], auth: widget.auth, height: double.infinity, iconSize: 48, fit: BoxFit.contain),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            PositionedDirectional(
+              top: 8,
+              end: 8,
+              child: Semantics(
+                label: context.tr('Close'),
+                button: true,
+                child: Tappable(
+                  onTap: () => Navigator.of(context).pop(),
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), shape: BoxShape.circle),
+                    child: const DIcon('x', size: 22, color: Colors.white),
+                  ),
+                ),
+              ),
+            ),
+            if (count > 1)
+              Positioned(
+                bottom: 16,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
+                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(999)),
+                    child: T('${_index + 1} of $count', style: DText.tiny.copyWith(color: Colors.white)),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -1045,9 +1202,12 @@ class _OrderNote extends StatelessWidget {
 
 /// Save / Saved on the piece page (backend spec 017 FR-040). Signed out, it opens the gate.
 class _SaveButton extends StatefulWidget {
-  const _SaveButton({required this.listingId});
+  const _SaveButton({required this.listingId, this.heart = false});
 
   final String listingId;
+
+  /// A round heart beside the price (filled in gold once saved) instead of the Save / Saved button.
+  final bool heart;
 
   @override
   State<_SaveButton> createState() => _SaveButtonState();
@@ -1081,6 +1241,30 @@ class _SaveButtonState extends State<_SaveButton> {
   @override
   Widget build(BuildContext context) {
     final isSaved = context.select<SavedController, bool>((c) => c.isSaved(widget.listingId));
+    if (widget.heart) {
+      return Tappable(
+        onTap: _busy ? null : _toggle,
+        child: Semantics(
+          label: context.tr(isSaved ? 'Saved' : 'Save'),
+          button: true,
+          selected: isSaved,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: isSaved ? DColors.gold.withValues(alpha: 0.12) : DColors.white,
+              shape: BoxShape.circle,
+              border: Border.all(color: isSaved ? DColors.gold : DColors.line2),
+            ),
+            child: _busy
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: DColors.gold))
+                : DIcon('heart', size: 22, color: isSaved ? DColors.gold : DColors.ink2, filled: isSaved),
+          ),
+        ),
+      );
+    }
     return DButton.ghost(isSaved ? 'Saved' : 'Save', small: true, loading: _busy, foreground: isSaved ? DColors.gold : null, borderColor: isSaved ? DColors.gold : null, onTap: _toggle);
   }
 }

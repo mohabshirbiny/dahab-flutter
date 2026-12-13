@@ -4,7 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 /// The prototype's stroke icon set (`ICONS` in the HTML), rendered with the
 /// same 24×24 viewBox, 1.7 stroke width and round caps/joins.
 class DIcon extends StatelessWidget {
-  const DIcon(this.name, {super.key, this.size = 14, this.color, this.mirrorInRtl = false});
+  const DIcon(this.name, {super.key, this.size = 14, this.color, this.mirrorInRtl = false, this.filled = false});
 
   final String name;
   final double size;
@@ -12,6 +12,9 @@ class DIcon extends StatelessWidget {
 
   /// Flip horizontally in RTL (back arrow, chevrons).
   final bool mirrorInRtl;
+
+  /// Fill the shape with the colour too (the saved heart).
+  final bool filled;
 
   static const _directional = {'arrow-left', 'chevron-right'};
 
@@ -21,7 +24,7 @@ class DIcon extends StatelessWidget {
     final hex = '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
     final opacity = c.a;
     final svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" '
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${filled ? hex : 'none'}" fill-opacity="$opacity" '
         'stroke="$hex" stroke-opacity="$opacity" stroke-width="1.7" stroke-linecap="round" '
         'stroke-linejoin="round">${_paths[name] ?? _paths['info-circle']}</svg>';
     Widget icon = SvgPicture.string(svg, width: size, height: size);
@@ -80,5 +83,6 @@ class DIcon extends StatelessWidget {
     'eye': '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
     'eye-off':
         '<path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 002.8 2.8"/><path d="M9.4 5.2A10 10 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4.1M6.6 6.6A17 17 0 002 12s3.6 7 10 7a9.7 9.7 0 005.4-1.6"/>',
+    'x': '<path d="M6 6l12 12M18 6L6 18"/>',
   };
 }

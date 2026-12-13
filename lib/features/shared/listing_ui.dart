@@ -143,12 +143,15 @@ String buyRequestErrorMessage(ApiException e) {
 /// session; the owner's own media does ([auth]). Falls back to the paper tile
 /// while loading and when the file cannot be shown.
 class ApiImage extends StatefulWidget {
-  const ApiImage({super.key, required this.path, this.auth = false, this.height = 96, this.iconSize = 26});
+  const ApiImage({super.key, required this.path, this.auth = false, this.height = 96, this.iconSize = 26, this.fit = BoxFit.cover});
 
   final String? path;
   final bool auth;
   final double height;
   final double iconSize;
+
+  /// How the photo fills its box: cropped (the default) or whole ([BoxFit.contain], the full-screen viewer).
+  final BoxFit fit;
 
   @override
   State<ApiImage> createState() => _ApiImageState();
@@ -202,7 +205,7 @@ class _ApiImageState extends State<ApiImage> {
       future: _bytes,
       builder: (context, snap) {
         if (!snap.hasData || snap.data!.isEmpty) return tile;
-        return Image.memory(snap.data!, height: widget.height, width: double.infinity, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, _, _) => tile);
+        return Image.memory(snap.data!, height: widget.height, width: double.infinity, fit: widget.fit, gaplessPlayback: true, errorBuilder: (_, _, _) => tile);
       },
     );
   }
