@@ -153,6 +153,10 @@ class ApiImage extends StatefulWidget {
   /// How the photo fills its box: cropped (the default) or whole ([BoxFit.contain], the full-screen viewer).
   final BoxFit fit;
 
+  /// Forget the photos kept between screens (tests that count photo requests).
+  @visibleForTesting
+  static void forgetRecent() => _ApiImageState._recent.clear();
+
   @override
   State<ApiImage> createState() => _ApiImageState();
 }
@@ -173,11 +177,21 @@ class _ApiImageState extends State<ApiImage> {
   @override
   void didUpdateWidget(ApiImage old) {
     super.didUpdateWidget(old);
-    if (old.path != widget.path) _load();
+    if (old.path != widget.path || old.height != widget.height) _load();
+  }
+
+  /// Listing media (`…/media/{id}`) comes in a smaller copy (backend
+  /// listing-photo-sizes): `thumb` for cards and lists, `large` for the piece
+  /// page and the viewer. The backend ignores it for anything but a photo.
+  String? get _sizedPath {
+    final path = widget.path;
+    if (path == null || path.isEmpty || !path.contains('/media/') || path.contains('size=')) return path;
+    final size = widget.height <= 120 ? 'thumb' : 'large';
+    return '$path${path.contains('?') ? '&' : '?'}size=$size';
   }
 
   void _load() {
-    final path = widget.path;
+    final path = _sizedPath;
     if (path == null || path.isEmpty) return _bytes = null;
     final client = context.read<ApiClient>();
     _bytes = _recent.putIfAbsent(path, () {
@@ -205,7 +219,29 @@ class _ApiImageState extends State<ApiImage> {
       future: _bytes,
       builder: (context, snap) {
         if (!snap.hasData || snap.data!.isEmpty) return tile;
-        return Image.memory(snap.data!, height: widget.height, width: double.infinity, fit: widget.fit, gaplessPlayback: true, errorBuilder: (_, _, _) => tile);
+        final bytes = snap.data!;
+        // Decode at the pixels the box shows, not the photo's own size: drawing a
+        // large photo scaled down at paint time leaves thin edges jagged on the web.
+        // A fixed height answers an IntrinsicHeight parent (the cards) without asking the LayoutBuilder.
+        final sized = LayoutBuilder(
+          builder: (context, box) {
+            ImageProvider image = MemoryImage(bytes);
+            if (box.hasBoundedWidth && box.maxWidth > 0) {
+              final contain = widget.fit == BoxFit.contain;
+              // The viewer decodes at twice the box so a zoom stays sharp.
+              final scale = MediaQuery.devicePixelRatioOf(context) * (contain ? 2 : 1);
+              final height = box.hasBoundedHeight ? box.maxHeight : widget.height;
+              image = ResizeImage(
+                image,
+                width: (box.maxWidth * scale).round(),
+                height: contain && height.isFinite && height > 0 ? (height * scale).round() : null,
+                policy: ResizeImagePolicy.fit,
+              );
+            }
+            return Image(image: image, height: widget.height, width: double.infinity, fit: widget.fit, gaplessPlayback: true, errorBuilder: (_, _, _) => tile);
+          },
+        );
+        return widget.height.isFinite ? SizedBox(height: widget.height, child: sized) : sized;
       },
     );
   }

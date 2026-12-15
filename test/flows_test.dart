@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dahab_app/core/i18n/i18n.dart';
 import 'package:dahab_app/core/text/app_controls.dart';
 import 'package:dahab_app/core/text/texts_controller.dart';
+import 'package:dahab_app/features/shared/listing_ui.dart';
 import 'package:dahab_app/services/auth/auth_controller.dart';
 import 'package:dahab_app/widgets/inputs.dart';
 import 'package:flutter/material.dart';
@@ -1186,6 +1187,22 @@ void main() {
     expect(api.buyRequests.single['notify_when_free'], isTrue);
     await _settle(tester); // the piece reloads: the market, then the requests
     expect(find.text('Send buy request'), findsOneWidget);
+    await _end(tester);
+  });
+
+  // Backend listing-photo-sizes: the app asks for the smaller copy that fits the box.
+  testWidgets('the piece page asks for the large copy of its photos, cards for the thumb', (tester) async {
+    ApiImage.forgetRecent();
+    final api = await _start(tester);
+    _go(tester, '/detail?id=${FakeBackend.marketRingId}');
+    await _settle(tester);
+    final media = api.requests.where((r) => r.url.path.contains('/media/')).toList();
+    expect(media, isNotEmpty);
+    expect(media.map((r) => r.url.queryParameters['size']).toSet(), {'large'});
+
+    _go(tester, '/browse');
+    await _settle(tester);
+    expect(api.requests.where((r) => r.url.path.contains('/media/')).map((r) => r.url.queryParameters['size']), contains('thumb'));
     await _end(tester);
   });
 
