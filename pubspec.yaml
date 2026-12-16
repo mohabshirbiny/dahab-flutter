@@ -1,7 +1,7 @@
 name: dahab_app
 description: "Dahab customer app — buy and sell gold (Flutter: web and Android)."
 publish_to: 'none'
-version: 1.0.4+5
+version: 1.0.5+6
 
 environment:
   sdk: ^3.11.5
