@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 
 import 'api/api_client.dart' show UploadFile;
+import 'image_size.dart';
 
 /// What a listing file is for. The limits mirror the backend's
 /// (`config/dahab-listings.php`, spec 010), which re-checks every upload.
@@ -22,6 +23,10 @@ enum MediaKind {
   topupReceipt('topup_receipt', ['jpg', 'jpeg', 'png', 'webp', 'pdf'], 8);
 
   const MediaKind(this.purpose, this.extensions, this.maxMegabytes);
+
+  /// The shortest side a listing photo may have, in pixels. Mirrors the backend's
+  /// `dahab-listings.photo_min_side_px`, which refuses smaller ones on upload.
+  static const photoMinSide = 800;
 
   /// The `purpose` of `POST /customer/me/uploads`.
   final String purpose;
@@ -70,8 +75,23 @@ class FilePickerMediaPicker implements MediaPicker {
       return PickedMedia.refused(kind == MediaKind.video ? 'That video is larger than 50 MB.' : 'That file is larger than 8 MB.');
     }
 
+    final refused = refusePhotoSize(kind, bytes);
+    if (refused != null) return PickedMedia.refused(refused);
+
     return PickedMedia.file(UploadFile(field: 'file', filename: picked.name, bytes: bytes, contentType: contentTypeOf(ext)));
   }
+
+  /// Why a listing photo is too small to sell with, or null. An unreadable header
+  /// is let through: the backend measures every upload.
+  static String? refusePhotoSize(MediaKind kind, List<int> bytes) {
+    if (kind != MediaKind.photo) return null;
+    final size = imageSizeOf(bytes);
+    if (size == null) return null;
+    final shorter = size.width < size.height ? size.width : size.height;
+    return shorter < MediaKind.photoMinSide ? photoTooSmall : null;
+  }
+
+  static const photoTooSmall = 'This photo is too small. Use one at least 800 pixels wide and tall; a photo taken with your phone camera is fine.';
 
   static String contentTypeOf(String ext) => switch (ext) {
     'png' => 'image/png',

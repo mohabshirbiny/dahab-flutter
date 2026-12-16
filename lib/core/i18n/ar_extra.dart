@@ -232,6 +232,11 @@ const Map<String, String> arExtra = {
   'Cancelled.': 'اتلغى.',
   'Use a photo (JPG, PNG, WEBP) or a PDF.': 'استخدم صورة (JPG أو PNG أو WEBP) أو ملف PDF.',
   'That file is larger than 8 MB.': 'الملف ده أكبر من 8 ميجا.',
+  // A listing photo below the backend's minimum (listing-photo-sizes, 2026-12-16). AR-DRAFT: the owner approves the wording.
+  'This photo is too small. Use one at least 800 pixels wide and tall; a photo taken with your phone camera is fine.':
+      'الصورة دي صغيرة. استخدم صورة عرضها وطولها 800 بكسل على الأقل؛ أي صورة متصورة بكاميرا الموبايل تنفع.',
+  'One of your photos is too small. Use photos at least 800 pixels wide and tall, then try again.':
+      'في صورة من صورك صغيرة. استخدم صور عرضها وطولها 800 بكسل على الأقل، وجرّب تاني.',
   'Enter an amount above 0, e.g. 20,000.': 'اكتب مبلغ أكبر من صفر، مثلاً 20,000.',
   'That account is no longer available. Pick one from the list again.': 'الحساب ده مبقاش متاح. اختار واحد من القايمة تاني.',
   'Your receipt expired before it was sent. Tap the button again to send it.': 'الإيصال انتهت صلاحيته قبل ما يتبعت. دوس على الزرار تاني عشان تبعته.',

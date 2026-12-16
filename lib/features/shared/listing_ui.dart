@@ -69,6 +69,9 @@ String listingErrorMessage(ApiException e) {
     case 'not_found':
       return 'This listing is no longer available.';
     case 'validation_failed':
+      // A file the backend refused on upload: the app checks type, size and photo size first,
+      // so this is a photo smaller than the backend's minimum (dahab-listings.photo_min_side_px).
+      if (e.fieldError('file') != null) return 'One of your photos is too small. Use photos at least 800 pixels wide and tall, then try again.';
       if (e.fieldError('ownership_legal_doc_id') != null) return 'The declaration text changed. Read it again and confirm.';
       if (e.fieldError('description') != null) return 'Add a little more detail before continuing.';
       if (e.fieldError('piece_type_id') != null || e.fieldError('karat_code') != null) {
